@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduConnect</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f3f4f6;
+      transition: background 0.3s, color 0.3s;
+    }
+    nav {
+      background: #2563eb;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 30px;
+      align-items: center;
+    }
+    nav h1 { font-size: 22px; }
+    nav button {
+      background: transparent;
+      border: none;
+      color: white;
+      margin-left: 15px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    nav button:hover { text-decoration: underline; }
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 { margin-bottom: 15px; }
+    .hidden { display: none; }
+    /* Notes */
+    #notes input, #searchNotes {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      width: 70%;
+    }
+    #notes button { padding: 9px 15px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    #notes ul { list-style: none; padding: 0; margin-top: 10px; }
+    #notes li {
+      background: #f3f4f6;
+      padding: 8px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #notes li button {
+      background: red;
+      border: none;
+      color: white;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    /* Leaderboard */
+    #leaderboard li {
+      padding: 10px;
+      margin: 6px 0;
+      background: #f3f4f6;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    /* Login/Register */
+    #login input, #register input {
+      display: block;
+      width: 95%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    #login button, #register button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #login button:hover, #register button:hover { background: #1e40af; }
+    /* Dark Mode */
+    .dark { background: #111827; color: #f9fafb; }
+    .dark .container { background: #1f2937; color: white; }
+    .dark nav { background: #111827; }
+    /* Announcement */
+    #announcements ul { list-style: none; padding: 0; }
+    #announcements li {
+      background: #fef3c7;
+      padding: 10px;
+      margin: 5px 0;
+      border-left: 4px solid #f59e0b;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <h1>EduConnect</h1>
+    <div>
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('notes')">Notes</button>
+      <button onclick="showPage('leaderboard')">Leaderboard</button>
+      <button onclick="showPage('announcements')">Announcements</button>
+      <button onclick="showPage('login')">Login</button>
+      <button onclick="showPage('register')">Register</button>
+      <button onclick="toggleDarkMode()">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Home -->
+  <div id="home" class="container">
+    <h2>Welcome to EduConnect 🎓</h2>
+    <p>A platform where students can share notes, collaborate, and learn together.</p>
+    <p><b>Logged in as:</b> <span id="profileName">Guest</span></p>
+  </div>
+
+  <!-- Notes -->
+  <div id="notes" class="container hidden">
+    <h2>📘 Shared Notes</h2>
+    <input type="text" id="noteInput" placeholder="Enter your note here">
+    <button onclick="addNote()">Add</button>
+    <br>
+    <input type="text" id="searchNotes" placeholder="Search notes..." onkeyup="filterNotes()">
+    <ul id="notesList"></ul>
+  </div>
+
+  <!-- Leaderboard -->
+  <div id="leaderboard" class="container hidden">
+    <h2>🏆 Leaderboard</h2>
+    <button onclick="sortLeaderboard()">Sort by Points</button>
+    <ul id="leaderboardList"></ul>
+  </div>
+
+  <!-- Announcements -->
+  <div id="announcements" class="container hidden">
+    <h2>📢 Announcements</h2>
+    <input type="text" id="announcementInput" placeholder="Write announcement...">
+    <button onclick="addAnnouncement()">Post</button>
+    <ul id="announcementList"></ul>
+  </div>
+
+  <!-- Login -->
+  <div id="login" class="container hidden">
+    <h2>🔐 Login</h2>
+    <input type="email" id="loginEmail" placeholder="Enter Email">
+    <input type="password" id="loginPass" placeholder="Enter Password">
+    <button onclick="loginUser()">Login</button>
+  </div>
+
+  <!-- Register -->
+  <div id="register" class="container hidden">
+    <h2>📝 Register</h2>
+    <input type="text" id="regName" placeholder="Enter Name">
+    <input type="email" id="regEmail" placeholder="Enter Email">
+    <input type="password" id="regPass" placeholder="Enter Password">
+    <button onclick="registerUser()">Register</button>
+  </div>
+
+  <script>
+    // Navigation
+    function showPage(id) {
+      document.querySelectorAll('.container').forEach(div => div.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // Dark Mode
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+
+    // Notes Feature
+    let notes = JSON.parse(localStorage.getItem("notes")) || [];
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      list.innerHTML = "";
+      notes.forEach((note, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${note} <button onclick="deleteNote(${i})">X</button>`;
+        list.appendChild(li);
+      });
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }
+    function addNote() {
+      const input = document.getElementById("noteInput");
+      if (input.value.trim()) {
+        notes.push(input.value);
+        input.value = "";
+        renderNotes();
+      }
+    }
+    function deleteNote(i) {
+      notes.splice(i, 1);
+      renderNotes();
+    }
+    function filterNotes() {
+      const query = document.getElementById("searchNotes").value.toLowerCase();
+      document.querySelectorAll("#notesList li").forEach(li => {
+        li.style.display = li.innerText.toLowerCase().includes(query) ? "flex" : "none";
+      });
+    }
+    renderNotes();
+
+    // Leaderboard
+    let leaderboard = [
+      { name: "Sowmya", points: 120 },
+      { name: "Rahul", points: 100 },
+      { name: "Priya", points: 90 },
+      { name: "Ankit", points: 150 }
+    ];
+    function renderLeaderboard() {
+      const list = document.getElementById("leaderboardList");
+      list.innerHTML = "";
+      leaderboard.forEach(s => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${s.name}</span> <span>${s.points} pts</span>`;
+        list.appendChild(li);
+      });
+    }
+    function sortLeaderboard() {
+      leaderboard.sort((a, b) => b.points - a.points);
+      renderLeaderboard();
+    }
+    renderLeaderboard();
+
+    // Announcements
+    let announcements = JSON.parse(localStorage.getItem("announcements")) || [];
+    function renderAnnouncements() {
+      const list = document.getElementById("announcementList");
+      list.innerHTML = "";
+      announcements.forEach(a => {
+        const li = document.createElement("li");
+        li.textContent = a;
+        list.appendChild(li);
+      });
+      localStorage.setItem("announcements", JSON.stringify(announcements));
+    }
+    function addAnnouncement() {
+      const input = document.getElementById("announcementInput");
+      if (input.value.trim()) {
+        announcements.push(input.value);
+        input.value = "";
+        renderAnnouncements();
+      }
+    }
+    renderAnnouncements();
+
+    // User Auth (localStorage)
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    let currentUser = null;
+    function registerUser() {
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const pass = document.getElementById("regPass").value;
+      if (name && email && pass) {
+        users.push({ name, email, pass });
+        localStorage.setItem("users", JSON.stringify(users));
+        alert("Registration successful! Please login.");
+        showPage("login");
+      } else alert("Fill all fields!");
+    }
+    function loginUser() {
+      const email = document.getElementById("loginEmail").value;
+      const pass = document.getElementById("loginPass").value;
+      const user = users.find(u => u.email === email && u.pass === pass);
+      if (user) {
+        currentUser = user;
+        document.getElementById("profileName").textContent = user.name;
+        alert("Login successful!");
+        showPage("home");
+      } else alert("Invalid credentials!");
+    }
+  </script>
+</body>
+</html>
